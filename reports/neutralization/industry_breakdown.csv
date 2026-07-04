@@ -1,0 +1,3 @@
+strategy,label,total_slots,industry_count,top_industry,top_industry_share,hhi,entropy,industry_concentration_flag,industry_breakdown
+8c248b7a8a6a527e,Strategy A: asset_turnover + turnover_low,520,8,有色金属,0.4269,0.2381,1.736,RED,有色金属:222; 计算机:71; 商贸零售:52; 汽车:51; 机械设备:47; 通信:45; 电子:18; 钢铁:14
+cba7b0470d7dbcf9,Strategy B: asset_turnover + cashflow_value + value_pe,520,17,有色金属,0.2712,0.1348,2.3529,OK,有色金属:141; 建筑装饰:93; 家用电器:44; 电力设备:38; 钢铁:35; 医药生物:29; 计算机:28; 农林牧渔:26; 公用事业:20; 汽车:13; 交通运输:10; 轻工制造:10; 机械设备:9; 基础化工:9; 银行:8; 非银金融:4; 纺织服饰:3
