@@ -276,6 +276,8 @@ def main() -> None:
     enriched_parser.add_argument("--limits-dir", type=Path, default=Path("data/features/limits/calculated"))
     enriched_parser.add_argument("--index-members-dir", type=Path, default=Path("data/features/index_members"))
     enriched_parser.add_argument("--financial-dir", type=Path, default=Path("data/features/financial"))
+    enriched_parser.add_argument("--daily-basic-dir", type=Path, default=Path("data/features/daily_basic"))
+    enriched_parser.add_argument("--industry-dir", type=Path, default=Path("data/features/industry"))
     enriched_parser.add_argument("--output-dir", type=Path, default=Path("data/enriched/daily_qfq_ext"))
     enriched_parser.add_argument("--universe-path", type=Path, default=Path("data/universe_core.csv"))
 
@@ -699,6 +701,8 @@ def main() -> None:
                     universe_path=args.universe_path,
                     index_members_dir=args.index_members_dir,
                     financial_dir=args.financial_dir,
+                    daily_basic_dir=args.daily_basic_dir,
+                    industry_dir=args.industry_dir,
                 ),
                 ensure_ascii=False,
                 indent=2,

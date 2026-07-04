@@ -872,12 +872,18 @@ def build_enriched_daily_data(
     universe_path: Optional[Path] = None,
     index_members_dir: Optional[Path] = None,
     financial_dir: Optional[Path] = None,
+    daily_basic_dir: Optional[Path] = None,
+    industry_dir: Optional[Path] = None,
     delisted_meta_path: Optional[Path] = None,
 ) -> Dict[str, object]:
     """Merge adjusted OHLCV with local daily features into loader-ready CSV files.
 
     If delisted_meta_path is provided, tradestatus is forced to 0 for dates on
     or after each stock's delist_date to prevent trading post-delisting.
+
+    If daily_basic_dir / industry_dir are provided, per-day `total_mv` /
+    `circ_mv` and a static `industry_l1` / `industry_code_l1` are merged in.
+    These are needed for size / industry neutralization and exposure audits.
     """
     output_dir.mkdir(parents=True, exist_ok=True)
     stocks = _load_symbols_from_args(universe_path=universe_path) if universe_path else [
@@ -900,23 +906,29 @@ def build_enriched_daily_data(
         "psTTM", "pcfNcfTTM", "isST", "limit_up", "limit_down", "limit_rate",
         "is_hs300", "is_zz500", "is_zz1000",
         "roeAvg", "npMargin", "gpMargin", "YOYNI", "liabilityToAsset", "CFOToNP", "AssetTurnRatio",
+        "total_mv", "circ_mv", "industry_l1", "industry_code_l1",
+        "financial_pub_date", "financial_report_date",
     ]
     index_flags = _load_index_membership_flags(index_members_dir) if index_members_dir else {}
+    industry_map = _load_industry_map_sw(industry_dir) if industry_dir else {}
     succeeded = 0
     failed = []
     for stock in stocks:
         symbol = stock["symbol"]
         flags = index_flags.get(symbol, {})
+        industry = industry_map.get(symbol, {})
         try:
             price_rows = _read_rows_by_date(price_dir / f"{symbol}.csv")
             ext_rows = _read_rows_by_date(daily_ext_dir / f"{symbol}.csv")
             limit_rows = _read_rows_by_date(limits_dir / f"{symbol}.csv")
             financial_rows = _load_financial_point_in_time_rows(financial_dir, symbol) if financial_dir else []
+            daily_basic_rows = _load_daily_basic_by_date(daily_basic_dir, symbol) if daily_basic_dir else {}
             rows = []
             for date, price in sorted(price_rows.items()):
                 ext = ext_rows.get(date, {})
                 limits = limit_rows.get(date, {})
                 financial = _latest_financial_row(financial_rows, date)
+                basic = daily_basic_rows.get(date, {})
                 rows.append(
                     {
                         "date": date,
@@ -947,6 +959,12 @@ def build_enriched_daily_data(
                         "liabilityToAsset": financial.get("liabilityToAsset", ""),
                         "CFOToNP": financial.get("CFOToNP", ""),
                         "AssetTurnRatio": financial.get("AssetTurnRatio", ""),
+                        "total_mv": basic.get("total_mv", ""),
+                        "circ_mv": basic.get("circ_mv", ""),
+                        "industry_l1": industry.get("industry_l1", ""),
+                        "industry_code_l1": industry.get("industry_code_l1", ""),
+                        "financial_pub_date": financial.get("pubDate", ""),
+                        "financial_report_date": financial.get("statDate", ""),
                     }
                 )
             # Enforce tradestatus=0 for delisted stocks on/after delist_date
@@ -975,6 +993,8 @@ def build_enriched_daily_data(
                     "limits_dir": str(limits_dir),
                     "index_members_dir": str(index_members_dir) if index_members_dir else "",
                     "financial_dir": str(financial_dir) if financial_dir else "",
+                    "daily_basic_dir": str(daily_basic_dir) if daily_basic_dir else "",
+                    "industry_dir": str(industry_dir) if industry_dir else "",
                 },
             )
             succeeded += 1
@@ -1033,10 +1053,58 @@ def _load_financial_point_in_time_rows(financial_dir: Optional[Path], symbol: st
                 if not pub_date:
                     continue
                 target = by_pub_date.setdefault(pub_date, {"pubDate": pub_date})
+                # Capture point-in-time metadata once (same value across all sub-files)
+                if "statDate" in row and row["statDate"] and "statDate" not in target:
+                    target["statDate"] = row["statDate"]
                 for field in fields:
                     if row.get(field, "") != "":
                         target[field] = row.get(field, "")
     return sorted(by_pub_date.values(), key=lambda row: row["pubDate"])
+
+
+def _load_daily_basic_by_date(daily_basic_dir: Optional[Path], symbol: str) -> Dict[str, dict]:
+    """Return {trade_date: row} for a single symbol's daily_basic file.
+
+    Each row exposes `total_mv`/`circ_mv` and is keyed by `trade_date` (ISO).
+    """
+    if not daily_basic_dir or not daily_basic_dir.exists():
+        return {}
+    path = daily_basic_dir / f"{symbol}.csv"
+    if not path.exists():
+        return {}
+    by_date: Dict[str, dict] = {}
+    with path.open("r", newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            trade_date = _iso_date(row.get("trade_date", ""))
+            if not trade_date:
+                continue
+            by_date[trade_date] = row
+    return by_date
+
+
+def _load_industry_map_sw(industry_dir: Optional[Path]) -> Dict[str, dict]:
+    """Return {symbol: row} for the Shenwan L1 industry map.
+
+    Static mapping (no time dimension). Each row exposes `industry_l1_sw`
+    and `industry_code_sw`; we rename to `industry_l1` / `industry_code_l1`
+    for the enriched output.
+    """
+    if not industry_dir or not industry_dir.exists():
+        return {}
+    path = industry_dir / "industry_map_sw.csv"
+    if not path.exists():
+        return {}
+    mapping: Dict[str, dict] = {}
+    with path.open("r", newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            sym = row.get("symbol", "").strip()
+            if not sym:
+                continue
+            mapping[sym] = {
+                "industry_l1": row.get("industry_l1_sw", ""),
+                "industry_code_l1": row.get("industry_code_sw", ""),
+            }
+    return mapping
 
 
 def _latest_financial_row(rows: List[dict], date: str) -> dict:

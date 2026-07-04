@@ -95,6 +95,12 @@ def _load_symbol(path: Path) -> List[DailyBar]:
                         liability_to_asset=_optional_float(row, "liabilityToAsset", "liability_to_asset"),
                         cfo_to_np=_optional_float(row, "CFOToNP", "cfo_to_np"),
                         asset_turn_ratio=_optional_float(row, "AssetTurnRatio", "asset_turn_ratio"),
+                        total_mv=_optional_float(row, "total_mv", "totalMv"),
+                        circ_mv=_optional_float(row, "circ_mv", "circMv"),
+                        industry_l1=_optional_str(row, "industry_l1", "industryL1", "industry_shenwan_l1", "industry_l1_sw"),
+                        industry_code_l1=_optional_str(row, "industry_code_l1", "industryCodeL1", "industry_shenwan_code", "industry_code_sw"),
+                        financial_pub_date=_optional_str(row, "financial_pub_date", "pubDate"),
+                        financial_report_date=_optional_str(row, "financial_report_date", "statDate"),
                     )
                 )
             except (TypeError, ValueError):
@@ -116,3 +122,11 @@ def _optional_float(row: dict, *keys: str) -> Optional[float]:
 def _optional_int(row: dict, *keys: str) -> Optional[int]:
     value = _optional_float(row, *keys)
     return int(value) if value is not None else None
+
+
+def _optional_str(row: dict, *keys: str) -> Optional[str]:
+    for key in keys:
+        value = row.get(key)
+        if value not in (None, ""):
+            return str(value)
+    return None

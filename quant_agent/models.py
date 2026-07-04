@@ -31,6 +31,12 @@ class DailyBar:
     liability_to_asset: Optional[float] = None
     cfo_to_np: Optional[float] = None
     asset_turn_ratio: Optional[float] = None
+    total_mv: Optional[float] = None
+    circ_mv: Optional[float] = None
+    industry_l1: Optional[str] = None
+    industry_code_l1: Optional[str] = None
+    financial_pub_date: Optional[str] = None
+    financial_report_date: Optional[str] = None
 
 
 @dataclass(frozen=True)
