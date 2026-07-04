@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quant-agent"
+version = "0.1.0"
+description = "Self-iterating daily-bar quant research agent for A-share strategy exploration."
+requires-python = ">=3.9"
+dependencies = [
+  "akshare>=1.16.0",
+  "baostock>=0.9.2",
+  "tushare>=1.2.89",
+  "pandas>=2.0.0",
+]
+
+[project.optional-dependencies]
+trading = [
+  "futu-api>=9.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["quant_agent*"]

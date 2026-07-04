@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+*.egg-info/
+.claude/
+logs/
+
+# Raw & enriched market data (rebuild from data sources; do not commit)
+data/daily/*.csv
+data/daily/*.meta.json
+data/benchmarks/*.csv
+data/benchmarks/*.meta.json
+data/adjusted/
+data/delisted/
+data/enriched/
+data/features/
+data/fetch_manifest*.jsonl
+data/fetch_failures*.jsonl
+data/trading_gateway/
+
+# Working artifacts (per-experiment run output)
+experiments/
+
+# Heavy report artifacts (top-level synthesis MD/HTML still tracked; small per-strategy MDs also tracked)
+reports/evaluations/
