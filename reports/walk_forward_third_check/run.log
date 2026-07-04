@@ -1,0 +1,32 @@
+loading universe from universe_with_delisted.csv
+  universe size = 319
+loading daily bars from daily_qfq_ext_with_delisted
+  raw symbols = 319  (3.8s)
+  symbols after universe filter = 319
+  delisted symbols in universe = 17
+    with daily bars available    = 17
+  benchmark = /Users/jorben/Documents/Quant/data/benchmarks/000300.SH.csv
+
+>>> 4bf3a4c6  kind=rsi_reversion  params={'buy_below': 20, 'sell_above': 83, 'window': 23}
+  ann=0.1462  sharpe=1.044  mdd=-0.2523  trades=117  (0.4s)
+
+>>> f3201b92  kind=rsi_reversion  params={'buy_below': 18, 'sell_above': 80, 'window': 19}
+  ann=0.1734  sharpe=1.116  mdd=-0.2208  trades=141  (0.4s)
+
+>>> 56aa7b33  kind=rsi_reversion  params={'buy_below': 30, 'sell_above': 79, 'window': 29}
+  ann=0.1748  sharpe=0.912  mdd=-0.2877  trades=297  (0.4s)
+
+>>> 569b4209  kind=rsi_reversion  params={'buy_below': 23, 'sell_above': 66, 'window': 19}
+  ann=0.1564  sharpe=0.917  mdd=-0.2271  trades=267  (0.4s)
+
+>>> 20f161c3  kind=rsi_reversion  params={'buy_below': 36, 'sell_above': 84, 'window': 30}
+  ann=0.1207  sharpe=0.674  mdd=-0.3183  trades=374  (0.4s)
+
+>>> 98aff76f  kind=rsi_reversion  params={'buy_below': 39, 'sell_above': 75, 'window': 29}
+  ann=0.1255  sharpe=0.690  mdd=-0.3035  trades=417  (0.5s)
+
+>>> f8c98eaf  kind=rsi_reversion  params={'buy_below': 35, 'sell_above': 71, 'window': 23}
+  ann=0.1327  sharpe=0.731  mdd=-0.3174  trades=427  (0.4s)
+
+raw results -> /Users/jorben/Documents/Quant/reports/walk_forward_third_check/raw_results.json
+summary csv -> /Users/jorben/Documents/Quant/reports/walk_forward_third_check/summary.csv
