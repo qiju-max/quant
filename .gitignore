@@ -7,6 +7,9 @@ __pycache__/
 .claude/
 logs/
 
+# Local trading / broker configuration may contain account or API credentials.
+config/trading_gateway.json
+
 # Raw & enriched market data (rebuild from data sources; do not commit)
 data/daily/*.csv
 data/daily/*.meta.json

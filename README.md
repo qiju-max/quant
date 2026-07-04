@@ -8,6 +8,18 @@
 - 记录每次实验思路、参数、指纹和结果，避免重复尝试完全相同的策略。
 - 发现较好策略后，保存完整策略描述、总体回测指标和个股买卖点示例。
 - 支持 checkpoint 和 supervisor 自动重启，降低长循环因为进程中断或 token/会话耗尽而停摆的风险。
+- 支持多 Agent 协作：不同 Agent 可先在 `agents/suggestions/` 沉淀建议，再由 Review Agent 评估，由 Execution Agent 按优先级执行。
+
+## 多 Agent 协作
+
+项目新增 `agents/` 作为协作区，用来存放建议、评审和执行记录：
+
+- `agents/suggestions/`: 不同 Agent 提出的原始建议。
+- `agents/reviews/`: 整理/评估 Agent 的评审结论。
+- `agents/execution/`: 被采纳建议的执行计划、改动摘要和验证结果。
+- `agents/templates/`: 建议、评审、执行记录模板。
+
+完整协作协议见 `docs/multi_agent_architecture.md`。核心原则是：建议先入池，评审后再执行；执行记录必须能回溯到建议和验证证据。
 
 ## 数据格式
 
@@ -171,6 +183,12 @@ python3 -m quant_agent.cli supervise --iterations-per-run 50 --max-runs 100 --po
 python3 -m quant_agent.cli trading-init-config
 ```
 
+仓库只提交 `config/trading_gateway.example.json` 作为 dry-run 示例。真实的 `config/trading_gateway.json` 会被 `.gitignore` 排除；如果需要连接本机券商或模拟盘，请先复制示例配置到本地再修改：
+
+```bash
+cp config/trading_gateway.example.json config/trading_gateway.json
+```
+
 检查网关状态：
 
 ```bash
@@ -189,7 +207,7 @@ python3 -m quant_agent.cli trading-preview --model-id model_a --symbol SZ.000001
 python3 -m quant_agent.cli trading-submit --model-id model_a --symbol SZ.000001 --side buy --quantity 100 --price 10
 ```
 
-要真正接入富途模拟盘，安装可选依赖后，把 `config/trading_gateway.json` 里的 `broker.dry_run` 改为 `false`。代码层面所有富途下单都固定使用 `TrdEnv.SIMULATE`，模型只能看到网关维护的虚拟组合，不能直接访问底层券商账户。
+要真正接入富途模拟盘，安装可选依赖后，只在本地未提交的 `config/trading_gateway.json` 里配置券商连接信息。代码层面所有富途下单都固定使用 `TrdEnv.SIMULATE`，模型只能看到网关维护的虚拟组合，不能直接访问底层券商账户。
 
 ```bash
 python3 -m pip install '.[trading]'

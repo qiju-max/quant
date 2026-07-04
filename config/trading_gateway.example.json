@@ -1,0 +1,21 @@
+{
+  "broker": {
+    "type": "dry_run",
+    "prices": {
+      "SZ.000001": 10.0
+    }
+  },
+  "state_path": "data/trading_gateway/state.json",
+  "models": {
+    "model_a": {
+      "cash": 100000,
+      "symbols": [],
+      "risk": {
+        "max_order_value": 50000,
+        "max_daily_turnover": 200000,
+        "max_daily_orders": 20,
+        "allow_short": false
+      }
+    }
+  }
+}
